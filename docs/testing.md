@@ -21,3 +21,12 @@ It returned HTTP 503 instead of crashing.
 ## AWS Deployment
 The team reported successful ECS deployment of App3 and App4.
 App3 note creation and retrieval still need verification on ECS.
+### Restart Verification
+
+All four application containers were restarted successfully.
+After restarting, all four health endpoints returned HTTP 200 OK.
+
+- App1: PASS
+- App2: PASS
+- App3: PASS
+- App4: PASS
