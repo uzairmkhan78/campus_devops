@@ -1,12 +1,13 @@
 import os
 import uuid
 import boto3
+
+from botocore.exceptions import ClientError, BotoCoreError
 from flask import Flask, request, jsonify
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
-S3_BUCKET = os.environ["S3_BUCKET_NAME"]
 AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 
 s3 = boto3.client("s3", region_name=AWS_REGION)
@@ -27,6 +28,13 @@ def health():
 
 @app.route("/upload", methods=["POST"])
 def upload_file():
+    bucket = os.getenv("S3_BUCKET_NAME")
+
+    if not bucket:
+        return jsonify({
+            "error": "File storage is not configured"
+        }), 503
+
     if "file" not in request.files:
         return jsonify({"error": "No file provided"}), 400
 
@@ -42,14 +50,28 @@ def upload_file():
 
     object_key = f"helpdesk/{uuid.uuid4().hex}-{filename}"
 
-    s3.upload_fileobj(
-        file,
-        S3_BUCKET,
-        object_key
-    )
+    try:
+        s3.upload_fileobj(file, bucket, object_key)
 
-    return jsonify({
-        "message": "File uploaded successfully",
-        "bucket": S3_BUCKET,
-        "file": object_key
-    }), 201
+        return jsonify({
+            "message": "File uploaded successfully",
+            "bucket": bucket,
+            "file": object_key
+        }), 201
+
+    except (ClientError, BotoCoreError):
+        app.logger.exception("S3 upload failed")
+        return jsonify({
+            "error": "File storage is currently unavailable"
+        }), 503
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({"error": "Page not found"}), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    return jsonify({"error": "Internal server error"}), 500
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

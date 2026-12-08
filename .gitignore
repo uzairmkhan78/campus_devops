@@ -4,12 +4,27 @@
 =======
 .env.*
 !.env.example
-__pycache__/
-*.pyc
 *.pem
 *.key
+<<<<<<< HEAD
 .aws/
 *.log
 app.py.backup
 upload-test.txt
 >>>>>>> 1a4735a (Complete Member 2 RDS and S3 integration)
+=======
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+backup-member2/
+
+# Temporary test and backup files
+*.backup
+*-test.txt
+downloaded-test.txt
+test.txt
+backup-member2/
+>>>>>>> 38f8e0c (Complete Member 2 testing security and documentation)
