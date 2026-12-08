@@ -1,0 +1,4 @@
+o
+Flask
+PyMySQL
+gunicorn

@@ -1,2 +1,15 @@
 .env
+<<<<<<< HEAD
 .env
+=======
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.pem
+*.key
+.aws/
+*.log
+app.py.backup
+upload-test.txt
+>>>>>>> 1a4735a (Complete Member 2 RDS and S3 integration)
