@@ -1,147 +1,57 @@
 
+from flask import Flask, request, redirect, render_template_string
+from dotenv import load_dotenv
+import boto3
+import os
+from werkzeug.utils import secure_filename
 
-from flask import Flask, jsonify, request
-
-import socket
-
-
+load_dotenv()
 
 app = Flask(__name__)
 
+BUCKET = os.getenv("S3_BUCKET")
+REGION = os.getenv("AWS_REGION", "ap-south-1")
 
+s3 = boto3.client("s3", region_name=REGION)
 
-tickets = [
+HTML = """
+<h1>AWS S3 File Upload</h1>
 
-    {
+<form method="POST" enctype="multipart/form-data">
+    <input type="file" name="file" required>
+    <button type="submit">Upload to S3</button>
+</form>
 
-        "id": 1,
+<h2>Files in S3</h2>
+{% for file in files %}
+    <p>{{ file }}</p>
+{% endfor %}
+"""
 
-        "issue": "Computer not starting",
-
-        "department": "Computer Lab",
-
-        "status": "Open"
-
-    },
-
-    {
-
-        "id": 2,
-
-        "issue": "Internet connection problem",
-
-        "department": "Networking Lab",
-
-        "status": "In Progress"
-
-    }
-
-]
-
-
-
-@app.route("/")
-
+@app.route("/", methods=["GET", "POST"])
 def home():
+    if request.method == "POST":
+        uploaded_file = request.files.get("file")
 
-    return jsonify({
+        if uploaded_file and uploaded_file.filename:
+            filename = secure_filename(uploaded_file.filename)
 
-        "app": "App 4 - IT Helpdesk",
+            s3.upload_fileobj(
+                uploaded_file,
+                BUCKET,
+                filename
+            )
 
-        "status": "Running",
+        return redirect("/")
 
-        "served_by": socket.gethostname()
+    response = s3.list_objects_v2(Bucket=BUCKET)
+    files = [
+        obj["Key"] for obj in response.get("Contents", [])
+    ]
 
-    })
-
-
-
-@app.route("/tickets", methods=["GET"])
-
-def get_tickets():
-
-    return jsonify(tickets)
-
-
-
-@app.route("/tickets", methods=["POST"])
-
-def create_ticket():
-
-    data = request.get_json(silent=True) or {}
-
-
-
-    if not data.get("issue") or not data.get("department"):
-
-        return jsonify({
-
-            "error": "Issue and department are required"
-
-        }), 400
-
-
-
-    ticket = {
-
-        "id": max([t["id"] for t in tickets], default=0) + 1,
-  "issue": data["issue"],
-
-        "department": data["department"],
-
-        "status": "Open"
-
-    }
-
-
-
-    tickets.append(ticket)
-
-
-
-    return jsonify({
-
-        "message": "Ticket created successfully",
-
-        "ticket": ticket
-
-    }), 201
-
-
-
-@app.route("/tickets/<int:ticket_id>", methods=["GET"])
-
-def get_ticket(ticket_id):
-
-    ticket = next(
-
-        (t for t in tickets if t["id"] == ticket_id),
-
-        None
-
-    )
-
-
-
-    if ticket is None:
-
-        return jsonify({"error": "Ticket not found"}), 404
-
-
-
-    return jsonify(ticket)
-
-
-
-@app.route("/health")
-
-def health():
-
-    return jsonify({"status": "healthy"}), 200
-
+    return render_template_string(HTML, files=files)
 
 
 if __name__ == "__main__":
-
-    app.run(host="0.0.0.0", port=5004, debug=True)
+    app.run(host="0.0.0.0", port=5004, debug=False)
 
