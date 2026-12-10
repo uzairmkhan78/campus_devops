@@ -3,16 +3,19 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Update Debian OS packages to obtain available security fixes
+# Update Debian packages and install available security patches
 RUN apt-get update && \
-    apt-get upgrade -y && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+# Install Python dependencies
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
+# Copy application files
 COPY app1.py app2.py app3.py app4.py start.py ./
 
 EXPOSE 5000 5001 5003 5004
