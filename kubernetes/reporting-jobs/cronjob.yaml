@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-report
+  namespace: staging
+spec:
+  schedule: "0 1 * * *"          # Runs at 1:00 AM every night
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: reporting
+              image: docker.io/uzairkhan78/devops_project:v2
+              envFrom:
+                - configMapRef:
+                    name: reporting-config
+              env:
+                - name: DB_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: reporting-secret
+                      key: DB_PASSWORD

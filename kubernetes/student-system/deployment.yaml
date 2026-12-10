@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: student-system
+  namespace: staging
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: student-system
+  template:
+    metadata:
+      labels:
+        app: student-system
+    spec:
+      containers:
+        - name: student-system
+          # IMPORTANT: Using your teammate's image here
+          image: docker.io/uzairkhan78/devops_project:v2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: student-system-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: student-system-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

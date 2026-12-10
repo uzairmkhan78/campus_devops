@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reporting-config
+  namespace: staging
+data:
+  APP_ENV: "staging"
+  REPORT_TIMEZONE: "Asia/Karachi"
+  REPORTS_BUCKET: "s3://desc-reports-staging"
+  DB_HOST: "reporting-db.staging.svc.cluster.local"
+  DB_NAME: "reporting"
+  DB_USER: "report_app"

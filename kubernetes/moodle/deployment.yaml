@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: moodle
+  namespace: staging
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: moodle
+  template:
+    metadata:
+      labels:
+        app: moodle
+    spec:
+      containers:
+        - name: moodle
+          image: docker.io/uzairkhan78/devops_project:v2
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: moodle-config
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: moodle-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: moodle-storage
+              mountPath: /var/www/moodledata # Where Moodle saves files
+      volumes:
+        - name: moodle-storage
+          persistentVolumeClaim:
+            claimName: moodle-data

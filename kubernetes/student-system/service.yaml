@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: student-system
+  namespace: staging
+spec:
+  type: ClusterIP
+  selector:
+    app: student-system
+  ports:
+    - port: 80
+      targetPort: 80

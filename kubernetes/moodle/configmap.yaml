@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: moodle-config
+  namespace: staging
+data:
+  APP_ENV: "staging"
+  MOODLE_URL: "https://moodle-staging.desc.local"
+  MOODLE_DB_HOST: "moodle-db.staging.svc.cluster.local"
+  MOODLE_DB_PORT: "3306"
+  MOODLE_DB_NAME: "moodle"
+  MOODLE_DB_USER: "moodle_app"
