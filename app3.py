@@ -1,10 +1,9 @@
 
 import os
-import socket
-import pymysql
 
-from flask import Flask, jsonify, request
+import pymysql
 from dotenv import load_dotenv
+from flask import Flask
 
 load_dotenv()
 

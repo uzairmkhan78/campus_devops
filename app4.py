@@ -1,8 +1,9 @@
 
-from flask import Flask, request, redirect, render_template_string
-from dotenv import load_dotenv
-import boto3
 import os
+
+import boto3
+from dotenv import load_dotenv
+from flask import Flask, redirect, render_template_string, request
 from werkzeug.utils import secure_filename
 
 load_dotenv()

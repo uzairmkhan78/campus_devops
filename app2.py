@@ -1,8 +1,6 @@
-from flask import Flask, jsonify, request
-
 import socket
 
-
+from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
