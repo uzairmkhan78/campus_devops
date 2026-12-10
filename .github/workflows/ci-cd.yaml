@@ -1,4 +1,4 @@
-
+```yaml
 name: Build, Scan and Push Docker Image
 
 on:
@@ -53,8 +53,16 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: ./Dockerfile
           load: true
+          pull: true
+          no-cache: true
           tags: devops_project:scan
+
+      - name: Verify Updated OS Packages
+        run: |
+          docker run --rm devops_project:scan \
+            dpkg-query -W libc-bin libc6 libssl3t64 libzstd1 openssl
 
       - name: Trivy Vulnerability Scan
         uses: aquasecurity/trivy-action@master
@@ -70,8 +78,11 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: ./Dockerfile
+          pull: true
+          no-cache: true
           push: true
           tags: |
             uzairkhan78/devops_project:v2
             uzairkhan78/devops_project:${{ github.sha }}
-
+```
