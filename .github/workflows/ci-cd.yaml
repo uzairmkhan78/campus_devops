@@ -63,18 +63,18 @@ jobs:
           docker run --rm devops_project:scan \
             dpkg-query -W libc-bin libc6 libssl3t64 libzstd1 openssl
 
-      - name: Trivy Vulnerability Scan
+            - name: Trivy Vulnerability Scan
         uses: aquasecurity/trivy-action@v0.36.0
         env:
+          TRIVY_DEBUG: "true"
+          TRIVY_SKIP_VERSION_CHECK: "true"
           TRIVY_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-db:2,ghcr.io/aquasecurity/trivy-db:2
           TRIVY_JAVA_DB_REPOSITORY: public.ecr.aws/aquasecurity/trivy-java-db:1,ghcr.io/aquasecurity/trivy-java-db:1
         with:
           image-ref: devops_project:scan
           format: table
-          output: trivy-results.txt
           exit-code: '0'
           ignore-unfixed: true
-          pkg-types: os,library
           severity: CRITICAL,HIGH
           timeout: 15m
           skip-version-check: true
