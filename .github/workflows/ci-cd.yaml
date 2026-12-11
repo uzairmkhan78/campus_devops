@@ -64,16 +64,25 @@ jobs:
           docker run --rm devops_project:scan \
             dpkg-query -W libc-bin libc6 libssl3t64 libzstd1 openssl
 
-            - name: Trivy Vulnerability Scan
+      - name: Trivy Vulnerability Scan
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: devops_project:scan
           format: table
+          output: trivy-results.txt
           exit-code: '1'
           ignore-unfixed: true
           vuln-type: os,library
           severity: CRITICAL,HIGH
           timeout: 15m
+
+      - name: Upload Trivy Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-results
+          path: trivy-results.txt
+          if-no-files-found: ignore
 
       - name: Push Docker Image
         uses: docker/build-push-action@v6
