@@ -3,9 +3,10 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Update Debian packages and install available security patches
+# Update Debian packages and remove unnecessary cache
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
+    apt-get autoremove -y --no-install-recommends && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
